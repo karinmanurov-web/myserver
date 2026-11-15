@@ -66,8 +66,36 @@ el("readCloudDiagnostics").onclick=async()=>{
 };
 el("hideDiagnostics").onclick=()=>el("diagnosticPanel").classList.add("hidden");
 function hasHy(s){return /[Ա-Ֆա-ֆև]/u.test(s)}
+function ukScore(s){return (String(s).match(/[іїєґІЇЄҐ]/g)||[]).length}
 function splitLine(line){let a=[],v="",q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){v+='"';i++}else q=!q}else if(!q&&(c===";"||c===","||c==="\t")){a.push(v.trim());v=""}else v+=c}a.push(v.trim());return a}
-function parse(raw){let words=[],bad=[];raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((line,i)=>{let c=splitLine(line);if(c.length<2){bad.push(i+1);return}let a=c[0],b=c.slice(1).join(",").trim();if(i===0&&/^(armenian|հայերեն|русский|russian|слово|перевод)$/i.test(a))return;let hy,ru;if(hasHy(a)&&!hasHy(b)){hy=a;ru=b}else if(hasHy(b)&&!hasHy(a)){hy=b;ru=a}else{bad.push(i+1);return}let variants=hy.split("|").map(x=>x.trim()).filter(Boolean);if(!ru||!variants.length){bad.push(i+1);return}words.push({id:id(),ru:ru,hy:variants})});return{words,bad}}
+function parse(raw){
+ let words=[],bad=[],rows=[];
+ raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((line,i)=>{
+  const c=splitLine(line);
+  if(c.length<2){bad.push(i+1);return}
+  const a=c[0],b=c.slice(1).join(",").trim();
+  if(i===0&&/^(armenian|українська|український|украинский|украинский язык|հայերեն|русский|russian|слово|перевод)$/i.test(a))return;
+  rows.push({line:i+1,a,b});
+ });
+ // Infer Ukrainian column from distinctive letters across the entire list.
+ const leftScore=rows.reduce((n,r)=>n+ukScore(r.a),0);
+ const rightScore=rows.reduce((n,r)=>n+ukScore(r.b),0);
+ const ukrainianOnLeft=leftScore>=rightScore;
+ rows.forEach(({line,a,b})=>{
+  let hy,ru;
+  if(hasHy(a)&&!hasHy(b)){hy=a;ru=b}
+  else if(hasHy(b)&&!hasHy(a)){hy=b;ru=a}
+  else if(!hasHy(a)&&!hasHy(b)){
+   const localLeft=ukScore(a),localRight=ukScore(b);
+   const onLeft=localLeft!==localRight?localLeft>localRight:ukrainianOnLeft;
+   hy=onLeft?a:b;ru=onLeft?b:a;
+  }else{bad.push(line);return}
+  const variants=hy.split("|").map(x=>x.trim()).filter(Boolean);
+  if(!ru||!variants.length){bad.push(line);return}
+  words.push({id:id(),ru:ru,hy:variants});
+ });
+ return{words,bad}
+}
 function openImport(edit){el("moduleName").value=edit?mod().name:"";el("wordInput").value=edit?mod().words.map(w=>w.hy.join("|")+"; "+w.ru).join("\n"):"";el("importPreview").textContent="";el("saveModule").dataset.edit=edit?"1":"0";el("saveModule").textContent=edit?"UPDATE MODULE":"SAVE MODULE";view("import")}
 el("addModule").onclick=()=>openImport(false);el("cancelImport").onclick=()=>view(active?"module":"welcome");el("editModule").onclick=()=>openImport(true);
 el("previewImport").onclick=()=>{let r=parse(el("wordInput").value);el("importPreview").textContent="Recognized "+r.words.length+" words. "+(r.bad.length?"Unreadable lines: "+r.bad.join(", "):"No unreadable lines.")+(r.words.length?" First: "+r.words[0].ru+" — "+r.words[0].hy.join(" / "):"")};
