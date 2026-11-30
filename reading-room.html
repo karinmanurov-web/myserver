@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f0e8"><title>Reading Room — The Creative Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4f0e8;--cream:#fbf8f2;--ink:#302a25;--muted:#8d8174;--line:#ded6ca;--rust:#a65f48;--sage:#87917b;--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",Arial,sans-serif;--mono:"DM Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans)}button{font:inherit;cursor:pointer}
+.shell{max-width:1120px;margin:auto;padding:76px 24px 55px}.back{position:fixed;top:15px;left:15px;z-index:5;padding:10px 13px;border:1px solid #786e5f55;background:#faf7f0ed;color:var(--ink);text-decoration:none;font:10px var(--mono);letter-spacing:.08em}
+.eyebrow{font:10px var(--mono);letter-spacing:.13em;color:var(--muted)}header{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px}h1{font:500 clamp(42px,6vw,66px)/1 var(--serif);letter-spacing:-.045em;margin:10px 0}h1 em{color:var(--rust);font-style:normal}header p{max-width:460px;color:#786e63;font-size:13px;line-height:1.7;margin:0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}.reader,.inspector{background:var(--cream);border:1px solid #e6ded2}.reader{padding:clamp(20px,4vw,42px)}.inspector{padding:22px;position:sticky;top:16px}.bookline{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.bookline strong{font:500 19px var(--serif)}.bookline span{font:9px var(--mono);color:var(--muted);letter-spacing:.1em}.chapter{font:500 19px var(--serif);margin:26px 0 12px}.stanza{margin:0 0 23px}.line{font:clamp(16px,2.1vw,19px)/2.05 var(--serif);letter-spacing:.005em}.word{display:inline;border:0;border-radius:3px;padding:1px 1px 2px;background:transparent;color:inherit;font:inherit;line-height:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}.word:hover{background:#eee5d9}.word.selected{background:#e8d8c8;color:#754b3a}.word:focus-visible{outline:2px solid var(--rust);outline-offset:2px}.inspector h2{font:500 23px var(--serif);margin:8px 0 18px}.empty{color:var(--muted);font-size:12px;line-height:1.7}.selected-word{font:500 27px var(--serif);overflow-wrap:anywhere;margin:5px 0 8px}.translation{font-size:19px;line-height:1.5;color:var(--rust);margin:0 0 18px}.meta{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}.meta label{display:block;font:9px var(--mono);letter-spacing:.12em;color:var(--muted);margin-bottom:6px}.meta p{font-size:12px;line-height:1.65;margin:0}.hint{font-size:11px;line-height:1.6;color:var(--muted);margin-top:20px}.phrase{background:#f1ebe1;border-left:2px solid var(--sage);padding:12px;margin-top:15px}.phrase strong{font:500 15px var(--serif)}.phrase p{font-size:12px;line-height:1.6;margin:6px 0 0}.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;color:var(--muted);font:9px var(--mono);letter-spacing:.08em}.clear{border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 10px;font:9px var(--mono);letter-spacing:.08em}
+@media(max-width:760px){.shell{padding:72px 14px 35px}header{display:block}header p{margin-top:12px}.layout{grid-template-columns:1fr}.inspector{position:static;order:-1}.reader{padding:19px}.line{line-height:2}.inspector h2{margin-bottom:10px}.empty{margin-bottom:0}}
+</style></head>
+<body><a class="back" href="./">← BACK TO LAB</a>
+<div class="shell">
+<header><div><div class="eyebrow">THE CREATIVE LAB · LANGUAGE WORKSHOP</div><h1>Reading <em>room.</em></h1></div><p>Читайте в своём темпе. Нажмите на любое слово, чтобы увидеть его дословное значение и роль в предложении.</p></header>
+<div class="layout">
+<main class="reader">
+<div class="bookline"><strong>Евгений Онегин</strong><span>ПРОБНЫЙ ОТРЫВОК · PL</span></div>
+<div id="text"></div>
+<div class="footer"><span id="counter">0 СЛОВ ИЗУЧЕНО</span><button class="clear" id="clear">СБРОСИТЬ ВЫБОР</button></div>
+</main>
+<aside class="inspector" aria-live="polite">
+<div class="eyebrow">WORD CARD</div><h2>Разбор слова</h2>
+<div id="card"><p class="empty">Нажмите на польское слово в тексте. Здесь появится его дословный перевод, начальная форма и пояснение.</p></div>
+<div class="hint">Перевод дан по контексту отрывка. У некоторых польских слов значение меняется в зависимости от формы и окружения.</div>
+</aside>
+</div></div>
+<script>
+const stanzas=[
+{heading:"I",lines:[
+"Mój wuj był człowiekiem nader prawym,",
+"Gdy ciężko, nie na żarty zachorował,",
+"Szacunek zdobyć sobie potrafił",
+"I nic lepszego wymyślić nie zdołał.",
+"Jego przykład jest nauką dla innych;",
+"Lecz, Boże mój, jakaż to nuda —",
+"Przy chorym siedzieć dzień i noc,",
+"Nie odchodząc od niego ani na krok!",
+"",
+"Jakże podłe to wyrachowanie:",
+"Półżywego zabawiać,",
+"Poduszki mu poprawiać,",
+"Smutno lekarstwo podawać,",
+"Wzdychać i myśleć sobie:",
+"Kiedyż to diabeł cię zabierze!"
+]},
+{heading:"II",lines:[
+"Tak myślał młody hulaka,",
+"Mknąc w tumanach kurzu pocztowymi końmi,",
+"Z najwyższej woli samego Jowisza",
+"Dziedzic wszystkich swoich krewnych.",
+"",
+"Przyjaciele Ludmiły i Rusłana!",
+"Pozwólcie, że bohatera mej powieści",
+"Bez wstępów, właśnie w tej chwili",
+"Przedstawię wam:",
+"",
+"Oniegin, mój dobry znajomy,",
+"Urodził się nad brzegami Newy,",
+"Gdzie być może i wyście się urodzili",
+"Lub błyszczeli, mój czytelniku;",
+"Tam niegdyś spacerowałem i ja:",
+"Lecz północny klimat mi szkodzi."
+]}];
+const gloss={
+"mój":["мой","mój","притяжательное местоимение, мужской род"],
+"wuj":["дядя","wuj","существительное"],
+"był":["был","być","прошедшее время, 3-е лицо, ед. число"],
+"człowiekiem":["человеком","człowiek","творительный падеж: кем?"],
+"nader":["весьма, чрезвычайно","nader","усилительное наречие, книжный оттенок"],
+"prawym":["честным, добропорядочным","prawy","творительный падеж; здесь — нравственно честным"],
+"gdy":["когда","gdy","союз"],
+"ciężko":["тяжело, тяжело́","ciężko","наречие"],
+"nie":["не","nie","отрицательная частица"],
+"na":["на","na","предлог; значение зависит от контекста"],
+"żarty":["шутки","żart","множественное число"],
+"zachorował":["заболел","zachorować","прошедшее время, 3-е лицо, ед. число"],
+"szacunek":["уважение","szacunek","существительное"],
+"zdobyć":["завоевать, получить","zdobyć","инфинитив совершенного вида"],
+"sobie":["себе","siebie","возвратное местоимение, дательный падеж"],
+"potrafił":["смог, умел","potrafić","прошедшее время, 3-е лицо, ед. число"],
+"i":["и","i","союз"],
+"nic":["ничего","nic","отрицательное местоимение"],
+"lepszego":["лучшего","dobry","родительный падеж, сравнительная степень"],
+"wymyślić":["придумать","wymyślić","инфинитив совершенного вида"],
+"niezdołał":["не смог","zdołać","прошедшее время с отрицанием"],
+"jego":["его","on","форма родительного падежа"],
+"przykład":["пример","przykład","существительное"],
+"jest":["есть, является","być","настоящее время, 3-е лицо"],
+"nauką":["уроком, наукой","nauka","творительный падеж"],
+"dla":["для","dla","предлог + родительный падеж"],
+"innych":["других","inny","родительный падеж, множественное число"],
+"lecz":["но","lecz","союз"],
+"boże":["Боже","Bóg","звательная форма"],
+"jakaż":["какая же","jaki","усилительная форма местоимения jaki"],
+"to":["это","to","указательное местоимение"],
+"nuda":["скука","nuda","существительное"],
+"przy":["у, при","przy","предлог + местный падеж"],
+"chorym":["больным","chory","местный падеж после przy"],
+"siedzieć":["сидеть","siedzieć","инфинитив"],
+"dzień":["день","dzień","существительное"],
+"noc":["ночь","noc","существительное"],
+"odchodząc":["отходя","odchodzić","деепричастие настоящего времени"],
+"od":["от","od","предлог + родительный падеж"],
+"niego":["него","on","форма после предлога"],
+"ani":["ни","ani","частица для перечисления с отрицанием"],
+"krok":["шаг","krok","существительное"],
+"jakże":["как же","jakże","усилительное наречие"],
+"podłe":["низкое, подлое","podły","форма среднего рода"],
+"wyrachowanie":["расчёт, расчётливость","wyrachowanie","существительное"],
+"półżywego":["полуживого","półżywy","винительный падеж, мужской род"],
+"zabawiać":["развлекать","zabawiać","инфинитив несовершенного вида"],
+"poduszki":["подушки","poduszka","винительный падеж, множественное число"],
+"mu":["ему","on","дательный падеж"],
+"poprawiać":["поправлять","poprawiać","инфинитив несовершенного вида"],
+"smutno":["печально","smutno","наречие"],
+"lekarstwo":["лекарство","lekarstwo","существительное"],
+"podawać":["подавать","podawać","инфинитив несовершенного вида"],
+"wzdychać":["вздыхать","wzdychać","инфинитив несовершенного вида"],
+"myśleć":["думать","myśleć","инфинитив несовершенного вида"],
+"kiedyż":["когда же","kiedy","усилительная частица -ż"],
+"diabeł":["чёрт, дьявол","diabeł","существительное"],
+"cię":["тебя","ty","винительный падеж"],
+"zabierze":["заберёт","zabrać","будущее время, 3-е лицо, ед. число"],
+"tak":["так","tak","наречие"],
+"młody":["молодой","młody","прилагательное"],
+"hulaka":["гуляка, повеса","hulaka","существительное"],
+"mknąc":["мчась","mknąć","деепричастие настоящего времени"],
+"tumanach":["клубах, облаках","tuman","местный падеж, множественное число"],
+"kurzu":["пыли","kurz","родительный падеж"],
+"pocztowymi":["почтовыми","pocztowy","творительный падеж, множественное число"],
+"końmi":["лошадьми","koń","творительный падеж, множественное число"],
+"z":["с, из","z","предлог; значение зависит от падежа"],
+"najwyższej":["высшей","wysoki","родительный падеж, женский род, превосходная степень"],
+"woli":["воли","wola","родительный падеж"],
+"samego":["самого","sam","родительный падеж, мужской род"],
+"jowisza":["Юпитера","Jowisz","родительный падеж"],
+"dziedzic":["наследник","dziedzic","существительное"],
+"wszystkich":["всех","wszystek","родительный падеж, множественное число"],
+"swoich":["своих","swój","родительный падеж, множественное число"],
+"krewnych":["родственников","krewny","родительный падеж, множественное число"],
+"przyjaciele":["друзья","przyjaciel","звательная форма, множественное число"],
+"ludmiły":["Людмилы","Ludmiła","родительный падеж"],
+"rusłana":["Руслана","Rusłan","родительный падеж"],
+"pozwólcie":["позвольте","pozwolić","повелительное наклонение, 2-е лицо, мн. число"],
+"że":["что","że","союз"],
+"bohatera":["героя","bohater","винительный падеж"],
+"mej":["моего","mój","родительный падеж, женский род"],
+"powieści":["повести, романа","powieść","родительный падеж"],
+"bez":["без","bez","предлог + родительный падеж"],
+"wstępów":["вступлений, предисловий","wstęp","родительный падеж, множественное число"],
+"właśnie":["именно","właśnie","наречие"],
+"tej":["этой","ten","родительный/местный падеж, женский род"],
+"chwili":["минуте, моменте","chwila","местный падеж"],
+"przedstawię":["представлю","przedstawić","будущее время, 1-е лицо, ед. число"],
+"wam":["вам","wy","дательный падеж, множественное число"],
+"oniegin":["Онегин","Oniegin","имя собственное"],
+"dobry":["добрый, хороший","dobry","прилагательное"],
+"znajomy":["знакомый","znajomy","существительное/прилагательное"],
+"urodził":["родился","urodzić się","прошедшее время, мужской род"],
+"się":["-ся","się","возвратная частица"],
+"nad":["над","nad","предлог + творительный падеж"],
+"brzegami":["берегами","brzeg","творительный падеж, множественное число"],
+"newy":["Невы","Newa","родительный падеж"],
+"gdzie":["где","gdzie","наречие места"],
+"być":["быть","być","инфинитив"],
+"może":["может","móc","настоящее время, 3-е лицо"],
+"wyście":["вы","wy","сокращённая форма wy + частица -ście, прошедшее время"],
+"urodzili":["родились","urodzić się","прошедшее время, множественное число, мужской род"],
+"lub":["или","lub","союз"],
+"błyszczeli":["блистали","błyszczeć","прошедшее время, множественное число, мужской род"],
+"czytelniku":["читатель","czytelnik","звательная форма"],
+"tam":["там","tam","наречие места"],
+"niegdyś":["некогда, когда-то","niegdyś","наречие времени"],
+"spacerowałem":["гулял","spacerować","прошедшее время, 1-е лицо, мужской род"],
+"ja":["я","ja","личное местоимение"],
+"północny":["северный","północny","прилагательное"],
+"klimat":["климат","klimat","существительное"],
+"mi":["мне","ja","дательный падеж"],
+"szkodzi":["вредит","szkodzić","настоящее время, 3-е лицо, ед. число"]
+};
+const phrases=[
+{words:["jakaż","to","nuda"],text:"Какая же это скука!",note:"jakaż — усиленная форма jaka с частицей -ż; делает эмоциональное восклицание."},
+{words:["nie","na","żarty"],text:"не в шутку, всерьёз",note:"Устойчивое выражение nie na żarty — действительно, всерьёз."},
+{words:["ani","na","krok"],text:"ни на шаг",note:"Конструкция ani ... — усиление отрицания: ни ..."},
+{words:["półżywego","zabawiać"],text:"развлекать полуживого",note:"Pół- означает «полу-», żywego — форма от żywy («живой»)."},
+{words:["kiedyż","to","diabeł","cię","zabierze"],text:"Когда же чёрт тебя заберёт!",note:"Эмоциональная фраза, выражающая нетерпение; частица -ż усиливает вопрос."},
+{words:["w","tumanach","kurzu"],text:"в клубах пыли",note:"Tuman — облако, клуб; kurzu — родительный падеж от kurz («пыль»)."},
+{words:["z","najwyższej","woli"],text:"по высшей воле",note:"Z + родительный падеж; najwyższej — превосходная степень от wysoki."},
+{words:["bez","wstępów"],text:"без предисловий",note:"Dosłownie: без вступлений. Wstęp — вступление, предисловие."},
+{words:["nad","brzegami","newy"],text:"на берегах Невы",note:"Nad + творительный падеж; brzegami — форма множественного числа."},
+{words:["wyście","się","urodzili"],text:"вы родились",note:"Wyście — архаичная/поэтическая форма прошедшего времени: wy + -ście."}
+];
+const norm=s=>s.toLocaleLowerCase("pl").replace(/[.,;:!?—…«»„”()]/g,"");
+const tokenGloss=token=>gloss[norm(token)]||["Перевод уточняется","—","Для этого слова пока не добавлена карточка."];
+let selected=null,learned=new Set();
+function render(){
+ const host=document.getElementById("text");
+ stanzas.forEach(st=>{
+  const h=document.createElement("div");h.className="chapter";h.textContent=st.heading;host.appendChild(h);
+  const wrap=document.createElement("div");wrap.className="stanza";
+  st.lines.forEach(line=>{
+   if(!line){const gap=document.createElement("div");gap.style.height="10px";wrap.appendChild(gap);return}
+   const p=document.createElement("div");p.className="line";
+   line.split(/(\s+)/).forEach(part=>{
+    if(!part.trim()){p.appendChild(document.createTextNode(part));return}
+    const b=document.createElement("button");b.className="word";b.type="button";b.textContent=part;
+    b.addEventListener("click",()=>selectWord(b,part));p.appendChild(b);
+   });
+   wrap.appendChild(p);
+  });
+  host.appendChild(wrap);
+ });
+}
+function selectWord(button,token){
+ document.querySelectorAll(".word.selected").forEach(x=>x.classList.remove("selected"));
+ button.classList.add("selected");selected=token;learned.add(norm(token));
+ const [meaning,base,detail]=tokenGloss(token),key=norm(token);
+ const phrase=phrases.find(p=>p.words.includes(key));
+ const card=document.getElementById("card");
+ card.innerHTML='<div class="selected-word"></div><p class="translation"></p><div class="meta"><label>НАЧАЛЬНАЯ ФОРМА</label><p class="base"></p></div><div class="meta"><label>ГРАММАТИКА И ФОРМА</label><p class="detail"></p></div>';
+ card.querySelector(".selected-word").textContent=token;
+ card.querySelector(".translation").textContent=meaning;
+ card.querySelector(".base").textContent=base;
+ card.querySelector(".detail").textContent=detail;
+ if(phrase){const box=document.createElement("div");box.className="phrase";box.innerHTML="<strong>Выражение целиком</strong><p></p><p></p>";box.querySelectorAll("p")[0].textContent=phrase.text;box.querySelectorAll("p")[1].textContent=phrase.note;card.appendChild(box)}
+ document.getElementById("counter").textContent=learned.size+" СЛОВО(А) ОТКРЫТО";
+}
+document.getElementById("clear").addEventListener("click",()=>{document.querySelectorAll(".word.selected").forEach(x=>x.classList.remove("selected"));selected=null;document.getElementById("card").innerHTML='<p class="empty">Нажмите на польское слово в тексте. Здесь появится его дословный перевод, начальная форма и пояснение.</p>'});
+render();
+</script></body></html>
