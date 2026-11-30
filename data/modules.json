@@ -151,5 +151,14 @@
     "description": "Recreate the nostalgic 2012–2016 photo look with vintage-inspired color grading and editing controls.",
     "status": "AVAILABLE",
     "path": "./2015%20Studio/vsco_2015_photo_studio.html"
+  },
+  {
+    "id": "reading-room",
+    "name": "Reading Room",
+    "category": "workshop",
+    "icon": "📖",
+    "description": "Read foreign-language literature word by word, with literal translations, base forms and grammar notes.",
+    "status": "AVAILABLE",
+    "path": "./reading-room.html"
   }
 ]
