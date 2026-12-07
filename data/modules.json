@@ -160,5 +160,14 @@
     "description": "Read foreign-language literature word by word, with literal translations, base forms and grammar notes.",
     "status": "AVAILABLE",
     "path": "./reading-room.html"
+  },
+  {
+    "id": "location-scout-journal",
+    "name": "Location Scout Journal",
+    "category": "workshop",
+    "icon": "⌖",
+    "description": "Collect atmospheric places for photography and video, with field notes, shot ideas and a random next destination.",
+    "status": "AVAILABLE",
+    "path": "./location-scout-journal.html"
   }
 ]
