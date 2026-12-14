@@ -169,5 +169,14 @@
     "description": "Collect atmospheric places for photography and video, with field notes, shot ideas and a random next destination.",
     "status": "AVAILABLE",
     "path": "./location-scout-journal.html"
+  },
+  {
+    "id": "travel-dossier",
+    "name": "Travel Dossier",
+    "category": "workshop",
+    "icon": "✈",
+    "description": "Organize every journey in one personal archive: collect AI chat excerpts, bookings, links, travel notes and printable trip dossiers.",
+    "status": "AVAILABLE",
+    "path": "./travel-dossier.html"
   }
 ]
